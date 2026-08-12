@@ -670,8 +670,6 @@ Alpine.data('app', () => {
     tempEventName: '',
     tempEventDate: '',
 
-    columns: parseInt(localStorage.getItem('columns') || '1') as 1 | 2,
-
     isToolbarOpen: localStorage.getItem('isToolbarOpen') !== 'false',
     toggleToolbar() {
       this.isToolbarOpen = !this.isToolbarOpen;
@@ -863,8 +861,14 @@ Alpine.data('app', () => {
       window.addEventListener('touchend', end);
     },
 
+    columns: parseInt(localStorage.getItem('columns') || (window.innerWidth >= 900 ? '2' : '1')) as 1 | 2 | 4,
+
     toggleColumns() {
-      this.columns = this.columns === 1 ? 2 : 1;
+      if (window.innerWidth >= 900) {
+        this.columns = this.columns === 2 ? 4 : 2;
+      } else {
+        this.columns = this.columns === 1 ? 2 : 1;
+      }
       localStorage.setItem('columns', this.columns.toString());
     },
 

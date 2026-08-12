@@ -157,6 +157,14 @@ input[type="radio"]:disabled { opacity: 0.5; cursor: not-allowed; }
 .grid-2col .item-row { font-size: 12px; gap: 2px; }
 .grid-2col .item-row .price { font-size: 12px; }
 
+.circles-grid.grid-4col { display: block; column-count: 4; column-gap: 8px; }
+.circles-grid.grid-4col .circle-wrapper { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8px; }
+.grid-4col .circle-card { padding: 5px; gap: 5px; }
+.grid-4col .thumb { width: 38px; height: 54px; }
+.grid-4col .title-row h3 { font-size: 14px; }
+.grid-4col .badge { font-size: 9px; padding: 2px 4px; min-height: 16px; }
+.grid-4col .item-row { font-size: 11px; gap: 2px; }
+
 .top-right-actions { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 4px; z-index: 2; }
 .edit-controls { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-top: 0; align-self: center; }
 .move-actions { display: flex; flex-direction: column; gap: 4px; }
