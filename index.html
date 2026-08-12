@@ -163,7 +163,7 @@
         </main>
 
         <section class="form-pane" x-show="isFormOpen" x-transition.opacity x-cloak>
-          <div class="form-card">
+          <form class="form-card" @submit.prevent="saveCircle()">
             <div class="form-row">
               <div class="form-col">
                 <input type="text" x-model="newName" :placeholder="t('circleName')" class="input-flat" />
@@ -210,10 +210,10 @@
               </template>
             </div>
             <div class="form-footer">
-              <button @click="saveCircle()" class="btn-pill primary" style="flex: 1" x-text="editingUuid ? t('update') : t('addToList')"></button>
-              <button @click="closeForm()" class="btn-pill" style="flex: 1" x-text="t('cancel')"></button>
+              <button type="submit" class="btn-pill primary" style="flex: 1" x-text="editingUuid ? t('update') : t('addToList')"></button>
+              <button type="button" @click="closeForm()" class="btn-pill" style="flex: 1" x-text="t('cancel')"></button>
             </div>
-          </div>
+          </form>
         </section>
 
         <section class="map-pane" id="map-pane" :style="mapPaneStyle">
