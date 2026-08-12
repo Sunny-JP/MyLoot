@@ -12,6 +12,7 @@ export interface Circle {
   eventId: number;
   name: string;
   space: string;
+  author?: string;
   genre?: string;
   link?: string;
   links?: string[];

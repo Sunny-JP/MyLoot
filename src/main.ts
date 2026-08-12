@@ -694,6 +694,7 @@ Alpine.data('app', () => {
     },
 
     newName: '',
+    newAuthor: '',
     newSpace: '',
     newLinks: [{ url: '' }],
     newItems: [] as Item[],
@@ -1026,6 +1027,7 @@ Alpine.data('app', () => {
     openAddForm() {
       this.editingUuid = null;
       this.newName = '';
+      this.newAuthor = '';
       this.newSpace = '';
       this.newLinks = [{ url: '' }];
       this.newImagesPreview = [];
@@ -1038,6 +1040,7 @@ Alpine.data('app', () => {
     async openEditForm(circle: Circle) {
       this.editingUuid = circle.uuid;
       this.newName = circle.name;
+      this.newAuthor = circle.author || '';
       this.newSpace = circle.space;
       this.newFile = null;
       
@@ -1074,22 +1077,23 @@ Alpine.data('app', () => {
 
     async saveCircle() {
       if (!this.newName || !this.currentEvent || !this.currentEvent.id) return;
-      
+
       const validLinks = this.newLinks
         .map(l => l.url.trim())
         .filter(u => u !== '')
         .map(u => /^https?:\/\//i.test(u) ? u : `https://${u}`);
-        
+
       const validItems = this.newItems.filter(i => i.name.trim() !== '').map(i => ({
         name: i.name,
         price: Number(i.price) || 0,
         quantity: Number(i.quantity) || 1,
         isChecked: i.isChecked || false
       }));
-      
+
       const data: any = {
         eventId: this.currentEvent.id,
         name: this.newName,
+        author: this.newAuthor.trim(),
         space: this.newSpace,
         genre: '',
         links: validLinks,
@@ -1369,7 +1373,7 @@ Alpine.data('app', () => {
         }
         y += 30 * scale;
 
-        data.list.forEach(group => {
+        data.list.forEach((group, index) => {
           ctx.font = circleFont;
           ctx.fillStyle = primaryColor;
           if (isDraw) y += drawWrappedText(ctx, group.circleName, padding, y, width - padding * 2, 28 * scale, 'left');
@@ -1424,7 +1428,21 @@ Alpine.data('app', () => {
             y += (lines.length + (needsExtraLine ? 1 : 0)) * lineHeight; 
             y += 4 * scale;
           });
-          y += 15 * scale;
+          y += 6 * scale;
+
+          if (index < data.list.length - 1) {
+            if (isDraw) {
+              ctx.strokeStyle = primaryColor;
+              ctx.lineWidth = 1 * scale;
+              ctx.setLineDash([4 * scale, 4 * scale]);
+              ctx.beginPath();
+              ctx.moveTo(padding, y);
+              ctx.lineTo(width - padding, y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            y += 20 * scale;
+          }
         });
 
         y += 10 * scale;
