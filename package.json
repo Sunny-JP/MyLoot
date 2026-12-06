@@ -26,7 +26,6 @@
     "serialize-javascript": "^7.0.3",
     "vite-plugin-pwa": {
       "vite": "$vite"
-    },
-    "minimatch": "^11.0.1"
+    }
   }
 }
