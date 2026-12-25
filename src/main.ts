@@ -485,7 +485,7 @@ Alpine.data('app', () => {
     async renderPdf(url: string) {
       try {
         if (pdfDocCache) {
-          try { pdfDocCache.destroy(); } catch(e){}
+          try { await pdfDocCache.loadingTask.destroy(); } catch(e){}
         }
 
         const pdfjsLib = await import('pdfjs-dist');
