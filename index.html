@@ -91,6 +91,7 @@
                 <div class="btn-group">
                   <button @click="openAddForm()" class="btn-tool" :title="t('add')"><span class="material-icons-round">add</span></button>
                   <button @click="toggleDeleteMode()" class="btn-tool" :class="{'active': isDeleteMode}" :title="t('edit')"><span class="material-icons-round">edit</span></button>
+                  <button @click="sortCirclesBySpace()" class="btn-tool" :title="t('sortBySpace')"><span class="material-icons-round">sort_by_alpha</span></button>
                   <button @click="toggleColumns()" class="btn-tool" :title="t('listGrid')"><span class="material-icons-round" x-text="window.innerWidth >= 900 ? (columns === 2 ? 'grid_view' : 'view_agenda') : (columns === 1 ? 'grid_view' : 'view_agenda')"></span></button>
                 </div>
               </div>
@@ -119,7 +120,7 @@
             </button>
           </div>
 
-          <div class="circles-grid" :class="{ 'grid-2col': columns === 2, 'grid-4col': columns === 4 }">
+          <div id="circles-grid" class="circles-grid" :class="{ 'grid-2col': columns === 2, 'grid-4col': columns === 4, 'is-sortable': isDeleteMode }">
             <template x-for="(circle, index) in circles" :key="circle.uuid">
               <div class="circle-wrapper" :data-uuid="circle.uuid">
                 <article class="circle-card" :class="{ 'checked': circle.isChecked, 'editing': editingUuid === circle.uuid }" @click="isDeleteMode ? openEditForm(circle) : openCircleDetail(circle)">
@@ -129,15 +130,8 @@
                     </div>
                   </div>
 
-                  <div x-show="isDeleteMode" class="edit-controls" x-transition.opacity @click.stop>
-                    <div class="move-actions">
-                      <button class="icon-btn move-btn" @click="moveCircleUp(index)" :disabled="index === 0"><span class="material-icons-round">keyboard_arrow_up</span></button>
-                      <button class="icon-btn move-btn" @click="moveCircleDown(index)" :disabled="index === circles.length - 1"><span class="material-icons-round">keyboard_arrow_down</span></button>
-                    </div>
-                  </div>
-
                   <div class="thumb" @click.stop="isDeleteMode ? openEditForm(circle) : openImagePreview(circle)">
-                    <img :src="(circle.images && circle.images.length > 0) ? circle.images[0] : (circle.image || '/noimage.png')" />
+                    <img :src="circle.thumb || '/noimage.png'" decoding="async" />
                   </div>
                   <div class="info">
                     <div class="title-row">

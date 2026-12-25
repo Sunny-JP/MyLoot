@@ -9,10 +9,12 @@ import '@fontsource/noto-sans-jp/600.css';
 import 'material-icons/iconfont/round.css';
 
 import Alpine from 'alpinejs';
+import Sortable from 'sortablejs';
 import { registerSW } from 'virtual:pwa-register';
-import { db, processImage } from './db';
+import { db, processImage, makeThumbnail } from './db';
 import type { Circle, Item, EventFolder } from './db';
 import { translations, languageList, type Language } from './i18n';
+import { compareSpace } from './sort';
 
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
@@ -127,6 +129,9 @@ const themeColorMap: Record<string, { light: string; dark: string }> = {
 let pdfDocCache: any = null;
 let patchRenderTimeout: number | undefined = undefined;
 let currentRenderTasks: any[] = [];
+let isMakingThumbs = false;
+
+const firstImage = (circle: Circle): string => circle.images?.[0] || circle.image || '';
 
 Alpine.data('app', () => {
   let savedTheme = localStorage.getItem('themeColor') || 'blue';
@@ -273,26 +278,86 @@ Alpine.data('app', () => {
       }, 200);
     },
 
-    async moveCircleUp(index: number) {
-      if (index <= 0) return;
-      const newCircles = [...this.circles];
-      [newCircles[index - 1], newCircles[index]] = [newCircles[index], newCircles[index - 1]];
-      this.circles = newCircles;
-      if (this.currentEvent && this.currentEvent.id !== undefined) {
-        const newOrderUuids = this.circles.map(c => c.uuid);
-        await db.eventOrders.put({ eventId: this.currentEvent.id, circleUuids: newOrderUuids });
-      }
+    sortCirclesBySpace() {
+      this.showConfirm(this.t('sortBySpaceConfirm'), async () => {
+        this.circles = [...this.circles].sort((a, b) => compareSpace(a.space, b.space));
+        await this.saveCircleOrder();
+        this.closeConfirm();
+      });
     },
 
-    async moveCircleDown(index: number) {
-      if (index >= this.circles.length - 1) return;
-      const newCircles = [...this.circles];
-      [newCircles[index + 1], newCircles[index]] = [newCircles[index], newCircles[index + 1]];
-      this.circles = newCircles;
-      if (this.currentEvent && this.currentEvent.id !== undefined) {
-        const newOrderUuids = this.circles.map(c => c.uuid);
-        await db.eventOrders.put({ eventId: this.currentEvent.id, circleUuids: newOrderUuids });
-      }
+    // 編集モード中のカード長押しドラッグ
+    initCardSort() {
+      const grid = document.getElementById('circles-grid');
+      // init() はインポート後にも呼ばれるので、二重登録を避ける
+      if (!grid || Sortable.get(grid)) return;
+
+      let isDragging = false;
+      let ignoreClick = false;
+      let originalNext: ChildNode | null = null;
+
+      // ドラッグ中の複製カードを Alpine が初期化しないように監視を止め、終わったら再開する
+      const release = () => {
+        Alpine.startObservingMutations();
+        // 指を離した直後に発生するクリックで詳細や編集画面が開かないようにする
+        setTimeout(() => { ignoreClick = false; }, 100);
+      };
+
+      const sortable = Sortable.create(grid, {
+        draggable: '.circle-wrapper',
+        filter: '.selector-box',
+        preventOnFilter: false,
+        disabled: !this.isDeleteMode,
+        delay: 200,
+        touchStartThreshold: 5,
+        animation: 150,
+        forceFallback: true,
+        fallbackTolerance: 5,
+        forceAutoScrollFallback: true,
+        scrollSensitivity: 60,
+        onChoose: () => {
+          ignoreClick = true;
+          Alpine.stopObservingMutations();
+        },
+        onUnchoose: () => {
+          if (!isDragging) release();
+        },
+        onStart: (e) => {
+          isDragging = true;
+          originalNext = e.item.nextSibling;
+        },
+        onEnd: async (e) => {
+          isDragging = false;
+          // 画面の並びは Alpine に任せるため、Sortable が動かした要素をいったん元に戻す
+          e.from.insertBefore(e.item, originalNext);
+          release();
+
+          const from = e.oldDraggableIndex;
+          const to = e.newDraggableIndex;
+          if (from === undefined || to === undefined || from === to) return;
+
+          const newCircles = [...this.circles];
+          newCircles.splice(to, 0, ...newCircles.splice(from, 1));
+          this.circles = newCircles;
+          await this.saveCircleOrder();
+        }
+      });
+
+      grid.addEventListener('click', e => {
+        if (!ignoreClick) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+      grid.addEventListener('contextmenu', e => {
+        if (this.isDeleteMode) e.preventDefault();
+      });
+      this.$watch('isDeleteMode', (value: boolean) => sortable.option('disabled', !value));
+    },
+
+    async saveCircleOrder() {
+      if (!this.currentEvent || this.currentEvent.id === undefined) return;
+      const circleUuids = this.circles.map(c => c.uuid);
+      await db.eventOrders.put({ eventId: this.currentEvent.id, circleUuids });
     },
 
     openCircleDetail(circle: Circle) {
@@ -722,6 +787,7 @@ Alpine.data('app', () => {
 
       this.updateMetaThemeColor();
       this.initResizer();
+      this.initCardSort();
       await this.loadEvents();
       
       const lastEventId = localStorage.getItem('lastEventId');
@@ -994,6 +1060,29 @@ Alpine.data('app', () => {
         }
         
         this.circles = list;
+        this.makeMissingThumbs();
+      }
+    },
+
+    // 縮小画像がないサークル(登録・編集直後や過去のデータ)の分を、1件ずつ作って保存する
+    async makeMissingThumbs() {
+      if (isMakingThumbs) return;
+      isMakingThumbs = true;
+      try {
+        let target: Circle | undefined;
+        while ((target = this.circles.find(c => !c.thumb && firstImage(c)))) {
+          const { uuid } = target;
+          const source = firstImage(target);
+          const thumb = await makeThumbnail(source);
+
+          await db.circles.where('uuid').equals(uuid).modify(c => {
+            if (firstImage(c) === source) c.thumb = thumb;
+          });
+          const current = this.circles.find(c => c.uuid === uuid);
+          if (current && firstImage(current) === source) current.thumb = thumb;
+        }
+      } finally {
+        isMakingThumbs = false;
       }
     },
 

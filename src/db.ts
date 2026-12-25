@@ -18,6 +18,7 @@ export interface Circle {
   links?: string[];
   image?: string;
   images?: string[];
+  thumb?: string;
   items: Item[];
   isChecked: boolean;
 }
@@ -84,5 +85,27 @@ export const processImage = (file: File): Promise<string> => {
         resolve(canvas.toDataURL('image/webp', 0.8));
       };
     };
+  });
+};
+
+// 一覧用の縮小画像。表示枠(50x71)の比率に合わせて中央を切り抜く。失敗した場合は元画像を返す
+export const makeThumbnail = (src: string): Promise<string> => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, Math.max(200 / img.width, 284 / img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.min(200, Math.round(img.width * scale));
+      canvas.height = Math.min(284, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(src);
+
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      resolve(canvas.toDataURL('image/webp', 0.8));
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
   });
 };

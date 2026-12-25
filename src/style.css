@@ -166,11 +166,12 @@ input[type="radio"]:disabled { opacity: 0.5; cursor: not-allowed; }
 .grid-4col .item-row { font-size: 11px; gap: 2px; }
 
 .top-right-actions { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 4px; z-index: 2; }
-.edit-controls { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-top: 0; align-self: center; }
-.move-actions { display: flex; flex-direction: column; gap: 4px; }
-.move-btn { padding: 0; height: 26px; width: 26px; border-radius: 50% !important; display: flex; align-items: center; justify-content: center; color: var(--txt); background: var(--bg); border: 1px solid var(--brd); }
-.move-btn:disabled { opacity: 0.2; cursor: not-allowed; }
-.move-btn .material-icons-round { font-size: 18px; }
+/* 長押しドラッグ中に文字選択や画像の保存メニューが出ないようにする */
+.circles-grid.is-sortable, .circles-grid.is-sortable * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.circles-grid.is-sortable img { -webkit-user-drag: none; pointer-events: none; }
+.circles-grid.is-sortable .circle-card { cursor: grab; }
+.circle-wrapper.sortable-ghost { opacity: 0.3; }
+.circle-wrapper.sortable-chosen .circle-card { border-color: var(--p); box-shadow: 0 0 0 2px var(--p); }
 
 .selector-box { display: flex; align-items: center; justify-content: center; padding: 0; align-self: stretch; }
 .selector-box input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; border: 2px solid var(--mut); border-radius: 4px; background-color: var(--card); cursor: pointer; position: relative; margin: 0; }

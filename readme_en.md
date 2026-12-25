@@ -17,7 +17,7 @@ The name "MyLoot" reflects its core purpose: helping you manage your "Route" (th
   * Supports pinch-to-zoom and double-tap to zoom for easy map navigation.
 * **Advanced Shopping List**
   * Register circle names, booth spaces, web links, menu images, and items (price and quantity).
-  * Reorder items easily using up/down buttons and bulk-delete items via multi-select.
+  * Reorder items by long-press dragging or sort them by space, and bulk-delete items via multi-select.
 * **Summary & Share Image Generation**
   * Automatically calculates total costs for purchased and unpurchased items.
   * Generates a receipt-style image of your purchased items to save or share (perfect for social media).
