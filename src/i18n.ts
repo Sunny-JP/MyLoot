@@ -66,6 +66,10 @@ export const translations = {
     unpurchased: '未購入',
     total: '合計',
     generateImage: 'シェア画像を作成',
+    coinUnit: '枚',
+    coinNone: '支払いはありません',
+    allPurchased: 'すべて購入済みです',
+    nonePurchased: '購入済みの品物はありません',
 
     usageIntro: 'MyLootは、イベント会場のマップPDFを見ながら購入リストを管理できるオフライン対応アプリです。',
     usageStep1Title: '1. イベントの準備',
@@ -182,6 +186,10 @@ export const translations = {
     unpurchased: 'Unpurchased',
     total: 'Total',
     generateImage: 'Create Share Image',
+    coinUnit: '',
+    coinNone: 'Nothing to pay',
+    allPurchased: 'Everything has been purchased',
+    nonePurchased: 'No purchased items yet',
 
     usageIntro: 'MyLoot is an offline-ready app for managing your shopping list while viewing event maps (PDF).',
     usageStep1Title: '1. Preparation',
@@ -298,6 +306,10 @@ export const translations = {
     unpurchased: '미구매',
     total: '합계',
     generateImage: '공유 이미지 생성',
+    coinUnit: '개',
+    coinNone: '지불할 금액이 없습니다',
+    allPurchased: '모두 구매했습니다',
+    nonePurchased: '구매한 항목이 없습니다',
 
     usageIntro: 'MyLoot는 이벤트 회장의 맵 PDF를 보면서 구매 목록을 관리할 수 있는 오프라인 지원 앱입니다.',
     usageStep1Title: '1. 이벤트 준비',
@@ -414,6 +426,10 @@ export const translations = {
     unpurchased: '未购买',
     total: '合计',
     generateImage: '生成分享图片',
+    coinUnit: '张',
+    coinNone: '无需支付',
+    allPurchased: '已全部购买',
+    nonePurchased: '暂无已购买的物品',
 
     usageIntro: 'MyLoot 是一款支持离线使用的应用，您可以在查看展会地图 PDF 的同时管理您的购物清单。',
     usageStep1Title: '1. 展会准备',

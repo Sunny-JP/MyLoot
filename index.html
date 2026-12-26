@@ -79,7 +79,7 @@
           <small x-text="t('siteTitle')"></small>
           <h1 x-text="currentEvent?.name"></h1>
         </div>
-        <button class="price-tag" @click="isSummaryOpen = true">¥<span x-text="totalPrice.toLocaleString()" style="margin-left: 2px"></span></button>
+        <button class="price-tag" @click="openSummary()">¥<span x-text="totalPrice.toLocaleString()" style="margin-left: 2px"></span></button>
       </header>
 
       <div class="content-split" id="split-container">
@@ -272,16 +272,51 @@
     </div>
 
     <div class="floating-modal info-modal" x-show="isSummaryOpen" x-transition.opacity x-cloak @click="isSummaryOpen = false">
-      <div class="form-card about-card" style="height: auto; max-height: 85dvh; display: flex; flex-direction: column; background: var(--bg); padding: 16px" @click.stop>
+      <div class="form-card about-card" style="height: 80dvh; display: flex; flex-direction: column; background: var(--bg); padding: 16px" @click.stop>
         <header class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0">
           <h3 style="margin: 0; font-size: 18px" x-text="t('summary')"></h3>
         </header>
 
+        <nav class="about-tabs">
+          <button @click="summaryTab = 'unpurchased'" :class="{'active': summaryTab === 'unpurchased'}" x-text="t('unpurchased')"></button>
+          <button @click="summaryTab = 'purchased'" :class="{'active': summaryTab === 'purchased'}" x-text="t('purchased')"></button>
+        </nav>
+
+        <div class="coin-panel" x-show="summaryTab === 'unpurchased' && unpurchasedSummary.list.length > 0">
+          <template x-for="coin in requiredCoins" :key="coin.value">
+            <div class="coin-row">
+              <span x-text="'¥' + coin.value.toLocaleString()"></span>
+              <strong x-text="'× ' + coin.count + t('coinUnit')"></strong>
+            </div>
+          </template>
+          <div x-show="requiredCoins.length === 0" x-text="t('coinNone')"></div>
+        </div>
+
         <div class="summary-paper">
-          <div x-show="purchasedSummary.list.length > 0" class="summary-section">
+          <div x-show="summaryTab === 'unpurchased' && unpurchasedSummary.list.length > 0" class="summary-section">
             <div class="summary-section-header">
-              <div style="display: flex; align-items: center; gap: 8px">
-                <h4 x-text="t('purchased')"></h4>
+              <h4 x-text="t('unpurchased')"></h4>
+              <div>¥<span x-text="unpurchasedSummary.total.toLocaleString()"></span></div>
+            </div>
+            <div style="display: block">
+              <template x-for="(group, idx) in unpurchasedSummary.list" :key="idx">
+                <div class="summary-group">
+                  <div class="summary-circle-name" x-text="group.circleName"></div>
+                  <template x-for="(item, iIdx) in group.items" :key="iIdx">
+                    <div class="summary-item-row">
+                      <div class="summary-item-name" x-text="item.name"></div>
+                      <div class="summary-item-meta" x-show="item.quantity > 1 || item.price > 0"><span x-text="'@' + (item.price || 0).toLocaleString()"></span> x <span x-text="item.quantity || 1"></span></div>
+                      <div class="summary-item-price">¥<span x-text="((item.price || 0) * (item.quantity || 1)).toLocaleString()"></span></div>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div x-show="summaryTab === 'purchased' && purchasedSummary.list.length > 0" class="summary-section">
+            <div class="summary-section-header">
+              <div style="display: flex; align-items: center">
                 <button @click="openExportModal('image')" class="icon-btn" :title="t('generateImage')" style="border: 1px solid var(--brd); border-radius: 4px; padding: 2px 6px; font-size: 11px; background: var(--bg)">
                   <span class="material-icons-round" style="font-size: 14px; margin-right: 4px">image</span>
                   <span x-text="t('generateImage')"></span>
@@ -305,28 +340,8 @@
             </div>
           </div>
 
-          <div x-show="unpurchasedSummary.list.length > 0" class="summary-section">
-            <div class="summary-section-header">
-              <h4 x-text="t('unpurchased')"></h4>
-              <div>¥<span x-text="unpurchasedSummary.total.toLocaleString()"></span></div>
-            </div>
-            <div style="display: block">
-              <template x-for="(group, idx) in unpurchasedSummary.list" :key="idx">
-                <div class="summary-group">
-                  <div class="summary-circle-name" x-text="group.circleName"></div>
-                  <template x-for="(item, iIdx) in group.items" :key="iIdx">
-                    <div class="summary-item-row">
-                      <div class="summary-item-name" x-text="item.name"></div>
-                      <div class="summary-item-meta" x-show="item.quantity > 1 || item.price > 0"><span x-text="'@' + (item.price || 0).toLocaleString()"></span> x <span x-text="item.quantity || 1"></span></div>
-                      <div class="summary-item-price">¥<span x-text="((item.price || 0) * (item.quantity || 1)).toLocaleString()"></span></div>
-                    </div>
-                  </template>
-                </div>
-              </template>
-            </div>
-          </div>
-
-          <div x-show="unpurchasedSummary.list.length === 0 && purchasedSummary.list.length === 0" style="color: var(--mut); font-size: 13px; text-align: center; padding: 20px 0" x-text="t('purchaseListEmpty')"></div>
+          <div x-show="summaryTab === 'unpurchased' && unpurchasedSummary.list.length === 0" class="summary-empty" x-text="t(purchasedSummary.list.length > 0 ? 'allPurchased' : 'purchaseListEmpty')"></div>
+          <div x-show="summaryTab === 'purchased' && purchasedSummary.list.length === 0" class="summary-empty" x-text="t('nonePurchased')"></div>
         </div>
 
         <div class="summary-total-row">

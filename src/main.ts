@@ -195,6 +195,7 @@ Alpine.data('app', () => {
     isSettingsOpen: false,
     isDeleteMode: false,
     isSummaryOpen: false,
+    summaryTab: 'unpurchased' as 'unpurchased' | 'purchased',
     pdfUrl: null as string | null,
     editingUuid: null as string | null,
     
@@ -1343,6 +1344,24 @@ Alpine.data('app', () => {
         }
       }
       return { list, total };
+    },
+
+    openSummary() {
+      this.summaryTab = 'unpurchased';
+      this.isSummaryOpen = true;
+    },
+
+    // 未購入分をサークルごとにお釣りなしで払うときに必要な、お札と硬貨の枚数
+    get requiredCoins() {
+      const coins = [10000, 5000, 1000, 500, 100, 50, 10, 5, 1].map(value => ({ value, count: 0 }));
+      for (const { subtotal } of this.unpurchasedSummary.list) {
+        let rest = subtotal;
+        for (const coin of coins) {
+          coin.count += Math.floor(rest / coin.value);
+          rest %= coin.value;
+        }
+      }
+      return coins.filter(c => c.count > 0);
     },
 
     handleImportFileSelect(e: any) {

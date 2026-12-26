@@ -295,3 +295,7 @@ body.dark .segmented-control button.active { color: var(--p-contrast); }
 @media (hover: none) and (pointer: coarse) {
   .circle-card:active, .detail-item-card:active, .event-card:active { background: var(--sel-bg); opacity: 0.8; transition-delay: 0.15s; }
 }
+
+.summary-empty { color: var(--mut); font-size: 13px; text-align: center; padding: 20px 0; }
+.coin-panel { background: var(--card); border: 1px solid var(--brd); border-radius: 4px; padding: 8px 16px; margin-bottom: 8px; flex-shrink: 0; }
+.coin-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 14px; }
