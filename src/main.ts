@@ -1,12 +1,7 @@
 /// <reference types="vite-plugin-pwa/client" />
 
-import '@fontsource/noto-sans/index.css';
-import '@fontsource/noto-sans/500.css';
-import '@fontsource/noto-sans/600.css';
-import '@fontsource/noto-sans-jp/index.css';
-import '@fontsource/noto-sans-jp/500.css';
-import '@fontsource/noto-sans-jp/600.css';
-import 'material-icons/iconfont/round.css';
+import './fonts/fonts.css';
+import './icons.css';
 
 import Alpine from 'alpinejs';
 import Sortable from 'sortablejs';
@@ -1448,13 +1443,13 @@ Alpine.data('app', () => {
       const paddingTop = 40 * scale;
       const paddingBottom = 45 * scale;
       
-      const titleFont = `bold ${32 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
-      const subTitleFont = `bold ${22 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
-      const circleFont = `bold ${20 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
-      const itemFont = `400 ${20 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
-      const itemMetaFont = `400 ${13 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
-      const totalLabelFont = `bold ${28 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
-      const totalValueFont = `bold ${32 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
+      const titleFont = `bold ${32 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
+      const subTitleFont = `bold ${22 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
+      const circleFont = `bold ${20 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
+      const itemFont = `400 ${20 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
+      const itemMetaFont = `400 ${13 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
+      const totalLabelFont = `bold ${28 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
+      const totalValueFont = `bold ${32 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
 
       const primaryColor = '#1c1c1e';
       const mutColor = '#8e8e93';
@@ -1580,7 +1575,7 @@ Alpine.data('app', () => {
         y += 15 * scale;
         
         ctx.fillStyle = mutColor;
-        ctx.font = `bold ${18 * scale}px "Noto Sans", "Noto Sans JP", sans-serif`;
+        ctx.font = `bold ${18 * scale}px "MyLoot Sans", "MyLoot JP", sans-serif`;
         if (isDraw) drawWrappedText(ctx, 'https://myloot.rabbit1.cc/', width / 2, y, width, 22 * scale, 'center');
 
         y += paddingBottom;

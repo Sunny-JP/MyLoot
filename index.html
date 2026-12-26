@@ -247,6 +247,9 @@
                   </template>
                 </div>
               </div>
+              <div class="thumb" x-show="selectedCircle.images?.length || selectedCircle.image" @click="openImagePreview(selectedCircle)">
+                <img :src="selectedCircle.thumb || selectedCircle.images?.[0] || selectedCircle.image || '/noimage.png'" decoding="async" />
+              </div>
             </header>
 
             <div style="flex: 1; overflow-y: auto; padding-top: 2px; min-height: 0">

@@ -33,9 +33,9 @@ body.theme-mono.dark { --p: #666666; --header-bg: #121212; --header-sub: #e0e0e0
 .badge::selection, .badge *::selection { background-color: var(--badge-sel-bg) !important; }
 .price-tag::selection, .price-tag *::selection { background-color: var(--price-sel-bg) !important; }
 
-body { margin: 0; font-family: "Noto Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-feature-settings: "palt"; background: var(--bg); color: var(--txt); height: 100dvh; width: 100vw; overflow: hidden; font-weight: 500; font-size: 14px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font-family: "MyLoot Sans", "MyLoot JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-feature-settings: "palt"; letter-spacing: 0.015em; background: var(--bg); color: var(--txt); height: 100dvh; width: 100vw; overflow: hidden; font-weight: 500; font-size: 14px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 [x-cloak] { display: none !important; }
-input, button, select { font-family: inherit; }
+input, button, select { font-family: inherit; letter-spacing: inherit; }
 input[type="text"], input[type="number"], input[type="url"], input[type="date"] { user-select: auto; -webkit-user-select: auto; }
 .event-name, .title-row h3, .modal-header h3, .item-name, .price, .price-tag, .badge, .about-content p, .about-content li, .about-content h4 { user-select: text; -webkit-user-select: text; cursor: text; }
 
@@ -216,7 +216,7 @@ body.dark .link-badge { background: var(--card); color: var(--txt); border-color
 .about-tabs button.active { color: var(--p); border-bottom-color: var(--p); }
 body.dark .about-tabs button.active { color: var(--p-contrast); }
 
-.about-content { flex: 1; overflow-y: auto; padding: 0; }
+.about-content { flex: 1; overflow-y: auto; padding: 0; font-weight: 400; }
 .about-content h4 { margin: 0 0 10px; color: var(--p); border-bottom: 1px solid var(--brd); padding-bottom: 5px; }
 body.dark .about-content h4 { color: var(--p-contrast); }
 .about-content h5 { margin: 15px 0 8px; color: var(--txt); }
